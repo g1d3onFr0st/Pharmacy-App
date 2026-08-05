@@ -1,0 +1,301 @@
+{% extends "layout.html" %}
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+
+
+
+
+
+
+
+<!-- ======================================================================= -->
+<!-- LOGIN OVERLAY -->
+<!-- ======================================================================= -->
+<div id="loginOverlay" class="login-overlay">
+    <form autocomplete="off">
+        <div class="login-box">
+            <h2>Admin Login</h2>
+            <input type="text" id="adminUsername" placeholder="Username">
+            <input type="text" id="adminPassword" placeholder="Password">
+            <button id="loginBtn" type="button">Login</button>
+            <p id="loginMessage" class="msg"></p>
+        </div>
+    </form>
+</div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="admin-container">
+    <!-- ======================================================================= -->
+    <!-- SIDEBAR -->
+    <!-- ======================================================================= -->
+    <aside class="sidebar">
+        <h2>Pharmacy Admin</h2>
+        <nav>
+            <button class="adminNav-btn active" data-section="dashboard">📊 Dashboard</button>
+            <button class="adminNav-btn" data-section="inventory">💊 Inventory</button>
+            <button class="adminNav-btn" data-section="sales">💵 Sales</button>
+            <button class="adminNav-btn" data-section="reports">📈 Reports</button>
+            <button class="adminNav-btn" data-section="alerts">⚠️ Alerts</button>
+            <button class="adminNav-btn" data-section="settings">⚙️ Settings</button>
+        </nav>
+    </aside>
+
+    <main class="content">
+        <!-- ======================================================================= -->
+        <!-- dashboard -->
+        <!-- ======================================================================= -->
+        <section id="dashboard" class="section active">
+            <h1 class="title-page">Overview</h1>
+            <div class="stats-grid">
+                <section class="cards-grid">
+                    <div class="card soft-blue">
+                        <h2 id="totalProducts">0</h2>
+                        <p>Total Products</p>
+                    </div>
+                    <div class="card soft-purple">
+                        <h2 id="totalCategories">0</h2>
+                        <p>Total Categories</p>
+
+                    </div>
+                    <div class="card soft-yellow">
+                        <h2 id="lowStock">0</h2>
+                        <p>Low Stock Items</p>
+                    </div>
+                    <div class="card soft-orange">
+                        <h2 id="nearExpiry">0</h2>
+                        <p>Near Expiry Items</p>
+                    </div>
+                    <div class="card soft-red">
+                        <h2 id="expired">0</h2>
+                        <p>Expired Items</p>
+                    </div>
+                    <div class="card soft-blue">
+                        <h2 id="todaySales">0</h2>
+                        <p>Today Sales</p>
+                    </div>
+                </section>
+            </div>
+        </section>
+
+
+
+
+
+
+
+        <!-- ======================================================================= -->
+        <!-- inventory -->
+        <!-- ======================================================================= -->
+        <section id="inventory" class="section">
+            <h1>Inventory</h1>
+            <button id="addProductBtn">Add Product</button>
+            <input id="searchInventory" placeholder="Search medicine...">
+            <table id="inventoryTable">
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Category</th>
+                        <th>Stock</th>
+                        <th>Expiry</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </section>
+
+
+
+        <!-- ======================================================================= -->
+        <!-- sales -->
+        <!-- ======================================================================= -->
+        <section id="sales" class="section">
+            <h1>Sales</h1>
+            <div id="sales-graph"></div>
+        </section>
+
+
+
+
+
+        <!-- ======================================================================= -->
+        <!-- reports -->
+        <!-- ======================================================================= -->
+        <section id="reports" class="section">
+            <h1>Reports</h1>
+            <section class="bulk-section">
+                <h3>📦 Bulk Import / Export</h3>
+                <input type="file" id="bulkFile" accept=".json,.csv,.xlsx">
+                <button id="importBtn">Import</button>
+                <button id="exportBtn">Export</button>
+            </section>
+            <button id="exportPdf">Export PDF</button>
+        </section>
+
+        <section id="alerts" class="section">
+
+            <!-- ======================================================================= -->
+            <!-- ALERT -->
+            <!-- ======================================================================= -->
+            <section class="alerts-grid">
+                <div class="alert-box">
+                    <h3>⚠️ Low Stock Alerts</h3>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Product</th>
+                                <th>Qty</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Panadol</td>
+                                <td>2 strips</td>
+                            </tr>
+                            <tr>
+                                <td>Augmentin</td>
+                                <td>1 box</td>
+                            </tr>
+                            <tr>
+                                <td>Paracetamol</td>
+                                <td>3 strips</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <button class="view-all">View All</button>
+                </div>
+
+                <div class="alert-box">
+                    <h3>⏰ Near Expiry</h3>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Product</th>
+                                <th>Expiry</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Amoxicillin</td>
+                                <td>2025-11-10</td>
+                            </tr>
+                            <tr>
+                                <td>Ibuprofen</td>
+                                <td>2025-12-01</td>
+                            </tr>
+                            <tr>
+                                <td>Cetirizine</td>
+                                <td>2025-10-28</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <button class="view-all"> view All</button>
+            </section>
+        </section>
+
+        <!-- ======================================================================= -->
+        <!-- SETTINGS -->
+        <!-- ======================================================================= -->
+        <section id="settings" class="section">
+            <h1>Settings</h1>
+            <!-- <label><input type="checkbox" id="autoBackupToggle"> Auto Backup</label> -->
+            <!-- <div class="row">
+                <label for="Username">Current Username: </label>
+                <input type="text">
+            </div>
+            <div class="row">
+                <label for="Password">Current Password: </label>
+                <input type="text">
+            </div>
+            <div class="row">
+                <label for="newPassword">New Password: </label>
+                <input type="text">
+            </div>
+            <div class="row">
+                <label for="confirmPassword">Confirm Password: </label>
+                <input type="text">
+            </div> -->
+            <div class="column">
+                <div class="row" style="gap: 20px;">
+                    <div class="column">
+                        <div class="row">
+                            <p>Username : </p>
+                            <strong>
+                                <p id="username"></p>
+                            </strong>
+                        </div>
+                        <div class="row">
+                            <p>Password : </p>
+                            <strong>
+                                <p id="password"></p>
+                            </strong>
+                        </div>
+                        <div class="row">
+                            <p>Backup Username : </p>
+                            <strong>
+                                <p id="busername" class="hidden"></p>
+                            </strong>
+                        </div>
+                        <div class="row">
+                            <p>Backup Password : </p>
+                            <strong>
+                                <p id="bpassword" class="hidden"></p>
+                            </strong>
+                        </div>
+                    </div>
+
+
+
+                    <div class="column" style="gap: 10px ; height: auto;">
+                       <form id="form"> <div class="row">
+                            <label for="nusername">New Username : </label>
+                            <input type="text" id="nusername" class="input-field" pattern="/[a-z]+/">
+                        </div>
+                        <div class="row">
+                            <label for="npassword">New Password : </label>
+                            <input type="text" id="npassword" class="input-field">
+                        </div>
+                       <div id="BB"> <div class="row">
+                            <label for="nbusername">New Backup Username : </label>
+                            <input type="text" id="nbusername" class="input-field">
+                        </div>
+                        <div class="row">
+                            <label for="nbpassword">New Backup Password : </label>
+                            <input type="text" id="nbpassword" class="input-field">
+                        </div></div></form>
+                    </div>
+                </div>
+
+
+
+                <p>note : This is note case-sensitive which means if the text is in upper or lowercase because all of the text will be in lowercase</p>
+                <button id="updatePasswordBtn" onclick="update_UPOB()">Update Password</button>
+            </div>
+
+
+        </section>
+    </main>
+</div>
+
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/admin.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,608 @@
+{% extends "layout.html" %}
+{% block title %}help | Pharmacy App{% endblock %}
+{% block content %}
+
+<style>
+    /* ====== GENERAL STYLING ====== */
+    body {
+        font-family: "Segoe UI", Roboto, sans-serif;
+        background: #f5f6fa;
+        color: #222;
+        /* margin: 40px; */
+        line-height: 1.6;
+    }
+
+    .um {
+        text-align: center;
+        margin-bottom: 30px;
+        color: #2d3436;
+        letter-spacing: 1px;
+    }
+
+    /* ====== DETAILS BLOCKS ====== */
+    details {
+        background: #fff;
+        border: 1px solid #dfe6e9;
+        border-radius: 8px;
+        margin: 10px 0;
+        padding: 12px 18px;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        transition: all 0.3s ease;
+    }
+
+    details:hover {
+        border-color: #0984e3;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+    }
+
+    summary {
+        font-weight: 600;
+        cursor: pointer;
+        outline: none;
+        color: #2d3436;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    summary::marker {
+        content: "▶ ";
+        color: #0984e3;
+        transition: transform 0.3s ease;
+    }
+
+    details[open] summary::marker {
+        content: "▼ ";
+    }
+
+    /* ====== NESTED LEVEL STYLING ====== */
+    details details {
+        margin-left: 20px;
+        background: #f9f9fb;
+    }
+
+    details details details {
+        margin-left: 30px;
+        background: #fcfcfc;
+        border-left: 3px solid #0984e3;
+    }
+
+    /* ====== PARAGRAPH ====== */
+    p {
+        margin: 8px 0;
+        color: #444;
+    }
+
+    /* ====== SMOOTH OPENING ANIMATION ====== */
+    details[open]>*:not(summary) {
+        animation: fadeIn 0.3s ease;
+    }
+
+    @keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(-5px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    /* ====== DARK MODE ====== */
+    body.dark-mode {
+        background: #0f172a;
+        color: #e2e8f0;
+    }
+
+    /* Headings */
+    body.dark-mode .um {
+        color: #c7d2fe;
+    }
+
+    /* Details containers */
+    body.dark-mode details {
+        background: #1e293b;
+        border-color: #334155;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+    }
+
+    /* Hover and nested layers */
+    body.dark-mode details:hover {
+        border-color: #60a5fa;
+        box-shadow: 0 4px 12px rgba(59, 130, 246, 0.2);
+    }
+
+    body.dark-mode details details {
+        background: #273549;
+    }
+
+    body.dark-mode details details details {
+        background: #1e293b;
+        border-left-color: #3b82f6;
+    }
+
+    /* Summary text */
+    body.dark-mode summary {
+        color: #f1f5f9;
+    }
+
+    body.dark-mode summary::marker {
+        color: #60a5fa;
+    }
+
+    /* Paragraphs and lists */
+    body.dark-mode p,
+    body.dark-mode li {
+        color: #cbd5e1;
+    }
+
+    /* Links inside help page */
+    body.dark-mode a {
+        color: #93c5fd;
+    }
+
+    body.dark-mode a:hover {
+        color: #bfdbfe;
+        text-decoration: underline;
+    }
+
+    body.dark-mode #dmi {
+        color: lightblue;
+    }
+
+    #dmi {
+        color: blue;
+    }
+</style>
+
+<h1 class="um">User Manual</h1>
+
+<details>
+    <summary>1. The Navigation bar</summary>
+    <p>The navigation bar helps you navigate between different sections of the website.</p>
+    <p>The navigation bar has the following sections:</p>
+    <ol>
+        <li>
+            <details>
+                <summary>Home</summary>This is the <a href="/">dashboard page</a> and when it is clicked it will
+                redirect you to the home (dashboard) page
+            </details>
+        </li>
+        <li>
+            <details>
+                <summary>Inventory</summary>This is the <a href="/inventory">Inventory page</a> and when it is clicked
+                it will redirect you to the inventory page
+            </details>
+        </li>
+        <li>
+            <details>
+                <summary>Help</summary>This is the <a href="/help">Help page</a> and when clicked it will redirect you
+                to the help page (Which you are currently on right now 👀)
+            </details>
+        </li>
+        <li>
+            <details>
+                <summary>Dark Mode Icon</summary>This is the <span
+                    onclick="document.getElementById('toggleDark').click()" id="dmi">dark mode icon</span>
+                and when clicked it will change the theme either to light or dark mode
+            </details>
+        </li>
+        <li>
+            <details>
+                <summary>Logo And Name</summary>This is the logo and name of the Pharmacy and when it is clicked it will
+                redirect you to the home (dashboard) page
+            </details>
+        </li>
+    </ol>
+
+</details>
+
+
+<details>
+    <summary>2. The Dashboard</summary>
+    <details>
+        <summary>I. The Alert Cards</summary>
+        <p>The cards display general information about the inventory and update in real time. There are five cards:</p>
+
+        <details>
+            <summary>A. Total Products</summary>
+            <p>Displays the total number of products in the inventory.</p>
+        </details>
+        <details>
+            <summary>B. Total Categories</summary>
+            <p>Displays the total number of medicine categories.</p>
+        </details>
+        <details>
+            <summary>C. Low Stock Items</summary>
+            <p>Displays the number of medicines with low or no stock.</p>
+        </details>
+        <details>
+            <summary>D. Near Expiry Items</summary>
+            <p>Displays medicines approaching their expiry date.</p>
+        </details>
+        <details>
+            <summary>E. Expired Items</summary>
+            <p>Displays the total number of expired medicines.</p>
+        </details>
+    </details>
+
+    <details>
+        <summary>II. Tables</summary>
+        <details>
+            <summary>A. The Quantity Table</summary>
+            <p>Displays medicines with low or no stock. Columns: Product Name, Quantity Left, Additional Units.</p>
+        </details>
+        <details>
+            <summary>B. The Expiry Table</summary>
+            <p>Displays expired or near-expiry medicines, sorted by date (expired → near expiry).</p>
+            <p>Columns: Product Name, Expiry Date, Days Left.</p>
+        </details>
+    </details>
+</details>
+
+
+<details>
+    <summary>3. The Inventory</summary>
+    <details>
+        <summary>I. The Action Bar </summary>
+        <p>The action bar is used to perform actions on the inventory, such as searching for a specific product or
+            sorting or filtering and others. There are seven actions in the bar:</p>
+
+        <details>
+            <summary>A. Select Category</summary>
+            <details>
+                <summary>
+                    <p>this is used to select a certain category of medicines to display the items of this category ,
+                        and they are 14 categories which are : </p>
+                </summary>
+                <ol>
+                    <li>Analgesics</li>
+                    <li>Ampoules</li>
+                    <li>Antibiotics</li>
+                    <li>Antidiabetic</li>
+                    <li>Antihypertensives</li>
+                    <li>Cardiovascular</li>
+                    <li>Counter Medicines</li>
+                    <li>Gastrointestinal (GIT)</li>
+                    <li>Gynecological</li>
+                    <li>Medical Equipment</li>
+                    <li>Skincare</li>
+                    <li>Supplements</li>
+                    <li>Syrups</li>
+                    <li>Other Medicines</li>
+                </ol>
+            </details>
+        </details>
+
+        <details>
+            <summary>B. Add Product</summary>
+            <p>This button is used to add a new product in the inventory to the specific category.</p>
+            <p>When clicked, it will open a form that allows you to add a new product .</p>
+            <p>Note : if you choose (All) or don't select a category, no product can be added</p>
+        </details>
+
+
+        <details>
+            <summary>C The Add / Edit Product Modal Form</summary>
+            <p>
+                The <b>Add / Edit Product</b> modal form appears when you click the <b>“+ Add Product”</b> button or the
+                <b>✏️ Edit</b> icon in the product table.
+                It floats in the center of the page, dimming the background to help you focus on the entry fields.
+                The form is divided into organized sections for clarity and accuracy.
+            </p>
+
+            <details>
+                <summary>A. Purpose</summary>
+                <p>
+                    This form is used to either create a new medicine entry or modify an existing one.
+                    When opened from the <b>Add Product</b> button, it appears blank;
+                    when opened via the <b>Edit ✏️</b> icon, all fields are automatically filled with that product’s
+                    data.
+                </p>
+            </details>
+
+            <details>
+                <summary>B. Form Layout and Sections</summary>
+                <p>
+                    The form is arranged in a clean column layout and includes clear input labels.
+                    Each field corresponds directly to stored product attributes in the inventory.
+                </p>
+
+                <ul>
+                    <li><b>Product Name *</b> – Required. The commercial name of the medicine.</li>
+                    <li><b>Manufacturer Name</b> – The producing company; optional but recommended.</li>
+                    <li><b>Unit Type</b> – Choose how this item is sold (Box, Bottle, Syrup, Ampoule, etc.).
+                        Selecting “Box” reveals additional fields for strip details.</li>
+                    <li><b>Quantity of Boxes</b> – The number of full boxes currently in stock.</li>
+                    <li><b>Price per Box</b> – Cost of one box; supports decimal values (e.g., 2500.75).</li>
+                    <li><b>Quantity of Strips</b> – Appears only when “Box” is selected. Indicates total strips in
+                        stock.</li>
+                    <li><b>Price per Strip</b> – Appears only when “Box” is selected. Price of a single strip inside the
+                        box.</li>
+                    <li><b>Strips per Box</b> – Appears only when “Box” is selected. Number of strips contained in one
+                        box.</li>
+                    <li><b>Tablets per Strip</b> Appears only when “Box” is selected. – Number of tablets contained in
+                        each strip.</li>
+                    <li><b>Batch Number</b> – Identification number printed on the medicine package.</li>
+                    <li><b>Barcode Number</b> – Numeric code scanned at the pharmacy counter.</li>
+                    <li><b>Category</b> – Automatically filled with the category currently selected in the inventory
+                        view.</li>
+                    <li><b>Row</b> – Indicates the physical shelf or drawer where the medicine is stored in the
+                        pharmacy.</li>
+                    <li><b>Expiry Date</b> – Select the expiry date from a calendar. Used for automatic expiry alerts.
+                    </li>
+                    <li><b>Notes</b> – Optional remarks such as storage conditions or supplier details.</li>
+                </ul>
+            </details>
+
+            <details>
+                <summary>C. Field Controls and Shortcuts</summary>
+                <p>
+                    Each numeric field is equipped with small control buttons to simplify input:
+                </p>
+                <ul>
+                    <li>⬆️ – Increases the current value (price + 0.25 for prices, + 1 for quantities).</li>
+                    <li>⬇️ – Decreases the current value.</li>
+                    <li>❌ – Clears the field completely.</li>
+                </ul>
+                <p>
+                    These controls allow quick manual adjustments without keyboard input.
+                    Holding the arrow buttons continuously increases or decreases the value.
+                </p>
+            </details>
+
+            <details>
+                <summary>D. Form Buttons and Actions</summary>
+                <ul>
+                    <li><b>📑 Reset Form</b> – Clears all entered data after confirmation.
+                        Restores the default values and resets category/units.</li>
+                    <li><b>💾 Save</b> – Saves the new or updated product.
+                        If editing, the change is immediately reflected in the table and stored in the JSON file.</li>
+                    <li><b>❌ Cancel</b> – Closes the modal without saving any changes.</li>
+                </ul>
+                <p>
+                    The buttons are sticky at the bottom of the modal, ensuring they stay visible even when scrolling
+                    through long forms.
+                </p>
+            </details>
+
+            <details>
+                <summary>E. Validation and Warnings</summary>
+                <p>
+                    Before saving, the app automatically validates the inputs to prevent incorrect entries:
+                </p>
+                <ul>
+                    <li>The <b>Product Name</b> field cannot be empty.</li>
+                    <li>If <b>Unit Type</b> = Box, strip-related fields become visible and should be filled.</li>
+                    <li>Quantity and price fields must be positive numbers.</li>
+                    <li>If an expiry date has already passed, the product will appear as expired in the table.</li>
+                </ul>
+            </details>
+
+            <details>
+                <summary>F. Smart Features</summary>
+                <ul>
+                    <li><b>Auto-Category Filling:</b> The category is automatically set based on your current view.</li>
+                    <li><b>Auto-Focus:</b> When opening the form, the cursor starts in the Product Name field.</li>
+                    <li><b>Unit-Linked Display:</b> Selecting “Box” toggles strip-related fields dynamically.</li>
+                    <li><b>Keyboard Shortcuts:</b>
+                        <ul>
+                            <li><code>Esc</code> → Close Modal</li>
+                            <li><code>Ctrl + Shift + F</code> → Open Add Product form instantly</li>
+                        </ul>
+                    </li>
+                </ul>
+            </details>
+
+            <details>
+                <summary>G. Undo and Recovery</summary>
+                <p>
+                    After saving or editing a product, the application creates a temporary backup.
+                    If you accidentally delete or modify an item, use the “Undo” button from the popup toast to restore
+                    it instantly.
+                    This option remains available for 60 seconds.
+                </p>
+            </details>
+        </details>
+
+
+        <details>
+            <summary>D. The Search and Sorting Controls</summary>
+            <p> These tools are located on the control bar at the top of the Inventory page, and they allow you to
+                search,
+                filter, sort, and clear your current view of products in the inventory. </p>
+            <details>
+                <summary>A. Search Bar </summary>
+                <p>This button is used to search for a specific product in the inventory.</p>
+                <p>And the searching criteria is the choosen by the (filter) field or it will search for the bar code by
+                    Default </p>
+                <p>Notes: </p>
+                <ol>
+                    <li> The search is not case sensitive so it doesn't matter if you type the product name in lowercase
+                        or
+                        uppercase as long as it fits the criteria
+                        <p><b>Example:</b> Typing “Panadol” or “panadol” will show the same results.</p>
+                    </li>
+                    <li> If you don't type anything in the search bar, it will display the whole inventory</li>
+                    <li>If you are in the page of the inventory and type anything it will automatically be enterd in the
+                        search bar for easibity of use
+                    </li>
+                </ol>
+            </details>
+            <details>
+                <summary>B. Search Field (Filter)</summary>
+                <p> The <b>Search Field</b> dropdown determines which attribute the search bar uses for filtering. You
+                    can
+                    choose between: </p>
+                <ul>
+                    <li><b>Product Name</b> – Searches by the product’s name.</li>
+                    <li><b>Manufacturer</b> – Searches by the company that produces the medicine.</li>
+                    <li><b>Batch Number</b> – Searches by the batch identification number.</li>
+                    <li><b>Barcode Number</b> – Searches by the barcode printed on the package.</li>
+                </ul>
+                <p> Once selected, the search bar will only match items using that criterion. </p>
+            </details>
+            <details>
+                <summary>C. Sort Field</summary>
+                <p> The <b>Sort Field</b> dropdown allows you to organize your inventory data according to the chosen
+                    attribute.
+                    Available options include: </p>
+                <ul>
+                    <li><b>Name (A–Z)</b> – Sorts products alphabetically by name.</li>
+                    <li><b>Expiry Date</b> – Orders items by their expiry date (earliest first).</li>
+                    <li><b>Unit</b> – Groups products based on their unit type (box, strip, tablet, etc.).</li>
+                    <li><b>Quantity</b> – Sorts products by available quantity in stock.</li>
+                </ul>
+            </details>
+            <details>
+                <summary>D. Sort Direction (Arrow Button)</summary>
+                <p> The <b>Sort Direction Button</b> (represented by an arrow ↑ or ↓) switches the sorting order.
+                    Clicking the
+                    button reverses the direction: </p>
+                <ul>
+                    <li>↑ – Ascending order (A → Z, earliest date, smallest quantity).</li>
+                    <li>↓ – Descending order (Z → A, latest date, largest quantity).</li>
+                </ul>
+                <p> This allows you to quickly toggle between ascending and descending sorting without reselecting the
+                    field.
+                </p>
+            </details>
+            <details>
+                <summary>E. Clear Search Button</summary>
+                <p> The <b>Clear Search</b> button (❌) resets the search bar and any applied filters. When clicked, it
+                    displays
+                    the full list of products again, removing any active search or sorting. </p>
+                <p> This feature helps you return to a clean, unfiltered view of the entire inventory with a single
+                    click. </p>
+            </details>
+        </details>
+    </details>
+
+    <details>
+        <summary>2. The Product Table</summary>
+        <p>
+            The product table is the main display area of the Inventory page. It lists all products in the selected
+            category or all products if “All” is chosen. Each row in the table represents a single product with its key
+            details.
+        </p>
+        <details>
+            <summary>A. Table Columns</summary>
+            <p>The table contains the following columns:</p>
+            <ul>
+                <li><b>#</b> – The serial number of the product in the displayed list.</li>
+                <li><b>Name</b> – Displays the name of the medicine. Hovering over the name reveals the manufacturer.
+                </li>
+                <li><b>Unit</b> – Displays the quantity of the selected unit type (e.g., boxes, bottles). Hovering shows
+                    “Strips per Box” for box-type medicines.</li>
+                <li><b>Strips</b> – Displays the quantity of strips available. Hovering reveals “Tablets per Strip.”
+                </li>
+                <li><b>Unit Price</b> – Shows the price per box, vial, or other unit. Hovering over this cell shows the
+                    product category.</li>
+                <li><b>Strip Price</b> – Displays the price per strip, if applicable. Hovering shows the pharmacy row
+                    number where the medicine is stored.</li>
+                <li><b>Expiry</b> – Displays the expiry date of the medicine. Hovering reveals the number of days left
+                    until expiry and the batch number.</li>
+                <li><b>Actions</b> – Contains action buttons to edit, delete, or adjust stock levels.</li>
+            </ul>
+        </details>
+
+        <details>
+            <summary>B. Row Colors and Status Alerts</summary>
+            <p>
+                Each row and cell may change color to indicate important information about expiry or stock levels:
+            </p>
+            <ul>
+                <li><b>Red Background:</b> The medicine is <b>expired</b>.</li>
+                <li><b>Orange Background:</b> The medicine is <b>near expiry</b> (within 30 days).</li>
+                <li><b>Pink Borders:</b> Highlights rows or cells of medicines close to expiry for quick visual
+                    recognition.</li>
+                <li><b>Gray Background (Even Rows):</b> Used for alternating row shading to improve readability.</li>
+            </ul>
+            <p>
+                Additionally, products with very low stock (2 units or less) will also appear with warning colors:
+            </p>
+            <ul>
+                <li><b>Red Cell:</b> Critically low stock (2 or fewer units).</li>
+                <li><b>Orange Cell:</b> Low stock (3–4 units remaining).</li>
+                <li><b>Normal (White/Gray):</b> Safe stock levels.</li>
+            </ul>
+        </details>
+
+        <details>
+            <summary>C. Hover Titles (Tooltips)</summary>
+            <p>
+                Each cell in the table includes a tooltip that appears when the mouse hovers over it. These tooltips
+                provide quick information without opening the edit window. Examples include:
+            </p>
+            <ul>
+                <li><b>Number Cell:</b> Shows the notes of the item.</li>
+                <li><b>Name Cell:</b> Shows the manufacturer name.</li>
+                <li><b>Unit Cell:</b> Displays “Strips per Box.”</li>
+                <li><b>Strip Cell:</b> Displays “Tablets per Strip.”</li>
+                <li><b>Unit Price Cell:</b> Displays “Category.”</li>
+                <li><b>Strip Price Cell:</b> Displays “Row Number.”</li>
+                <li><b>Expiry Cell:</b> Displays “Days until expiry” and “Batch Number.”</li>
+            </ul>
+        </details>
+
+        <details>
+            <summary>D. Action Buttons</summary>
+            <p>
+                Each product row includes a set of interactive buttons to perform quick actions:
+            </p>
+            <ul>
+                <li><b>+ Unit</b> – Increases the number of boxes, bottles, or vials in stock by one.</li>
+                <li><b>− Unit</b> – Decreases the quantity of boxes, bottles, or vials by one.</li>
+                <li><b>+ Strip</b> – Increases the number of strips for box-type medicines.</li>
+                <li><b>− Strip</b> – Decreases the number of strips.</li>
+                <li><b>✏️ Edit</b> – Opens the edit form, allowing you to update product information.</li>
+                <li><b>🗑️ Delete</b> – Permanently deletes the product after confirmation.</li>
+            </ul>
+            <p>
+                When a product is deleted or edited, a small <b>Undo Toast</b> appears at the bottom-right corner,
+                allowing you to reverse the last action within 60 seconds.
+            </p>
+        </details>
+
+        <details>
+            <summary>E. The Undo Toast</summary>
+            <p>
+                After deleting or editing a product, a small notification appears at the bottom-right corner titled
+                “Undo.” It contains:
+            </p>
+            <ul>
+                <li>A short description of the action (e.g., “Deleted: Panadol”).</li>
+                <li>An <b>Undo</b> button – Clicking it restores the deleted or modified product to its previous state.
+                </li>
+            </ul>
+            <p>
+                If not clicked within 60 seconds, the notification disappears automatically.
+            </p>
+        </details>
+    </details>
+
+    <details>
+        <summary>5. Alerts and Visual Indicators</summary>
+        <p>
+            The system provides several automatic alerts and color cues to help the user monitor stock health and expiry
+            risks:
+        </p>
+        <ul>
+            <li><b>Red Rows:</b> Expired medicines – remove or replace immediately.</li>
+            <li><b>Orange Rows:</b> Medicines nearing expiry (within one month).</li>
+            <li><b>Highlighted Borders:</b> Critical warnings for products that need urgent attention.</li>
+            <li><b>Popup Confirmations:</b> Appear when deleting products or clearing forms to prevent accidental loss.
+            </li>
+            <li><b>Disabled Add Button:</b> The “+ Add Product” button is disabled when “All” is selected, ensuring
+                proper category management.</li>
+        </ul>
+        <p>
+            These visual alerts make it easier to spot urgent problems at a glance without reading the full table.
+        </p>
+    </details>
+
+</details>
+
+{% endblock %}

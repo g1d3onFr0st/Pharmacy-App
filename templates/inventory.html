@@ -1,0 +1,1867 @@
+{% extends "layout.html" %}
+{% block title %}Inventory | Pharmacy App{% endblock %}
+{% block content %}
+<!-- <link rel="stylesheet" href="{{ url_for('static', filename='css/inventory.css') }}"> -->
+<style>
+
+  .inventory-page h1 {
+    margin: 5px 0;
+  }
+
+  .inv-controls {
+    margin-bottom: 15px;
+    gap: 10px;
+    padding-inline: 10px;
+    height: 50px;
+  }
+
+  .inventory-page select,
+  .inventory-page button {
+    padding: 8px 12px;
+    border: none;
+    border-radius: 6px;
+    margin-left: 8px;
+    font-size: 1rem;
+  }
+
+  .inventory-page button {
+    background: #fff;
+    color: #2563eb;
+    font-weight: bold;
+    cursor: pointer;
+  }
+
+
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    background: #fff;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+  }
+
+  .dark-mode table {
+    background: #1f3051;
+  }
+
+  th,
+  td {
+    padding: 10px;
+    border-bottom: 1px solid #ddd;
+    text-align: center;
+    color: #000000;
+  }
+
+  .dark-mode th,
+  .dark-mode td {
+    color: #ffffff;
+  }
+
+
+
+  button.action {
+    /* width: 50px; */
+    background: #2563eb;
+    color: white;
+    border: none;
+    padding: 4px 8px;
+    border-radius: 4px;
+    cursor: pointer;
+    margin: 0 2px;
+  }
+
+  button.action.delete {
+    background: #dc2626;
+  }
+
+  .modal {
+    position: fixed;
+    z-index: 1000;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 80%;
+    background: rgba(0, 0, 0, 0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(3px);
+    transition: opacity 0.2s ease-in-out;
+    opacity: 0;
+    pointer-events: none;
+    overflow: scroll;
+    padding-block: 100px !important;
+  }
+
+  .modal.hidden {
+    display: none;
+  }
+
+  .modal.show {
+    opacity: 1;
+    pointer-events: all;
+  }
+
+
+  .modal-content {
+    background: #fff;
+    padding: 20px;
+    border-radius: 10px;
+    width: 320px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+  }
+
+  .modal-content form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .modal-content button {
+    padding: 8px;
+  }
+
+  .inv-header h1 {
+    color: #000000;
+  }
+
+  .dark-mode .inv-header h1 {
+    color: #ffffff;
+  }
+
+  .search-filter {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    align-items: center;
+    margin-bottom: 1rem;
+  }
+
+  .search-filter input,
+  .search-filter select {
+    padding: 0.5rem;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    font-size: 0.95rem;
+    outline: none;
+    transition: 0.2s;
+  }
+
+  .search-filter input:focus,
+  .search-filter select:focus {
+    border-color: #0078ff;
+    box-shadow: 0 0 0 2px rgba(0, 120, 255, 0.2);
+  }
+
+  .search-filter .clear-btn {
+    background: #eee;
+    border: none;
+    border-radius: 6px;
+    padding: 0.4rem 0.6rem;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.1s;
+  }
+
+  .search-filter .clear-btn:hover {
+    background: #ddd;
+  }
+
+  #sortDirectionBtn.active {
+    background: #0078ff;
+    color: #fff;
+    transform: rotate(180deg);
+  }
+
+
+
+
+  .inv-header {
+    position: sticky;
+    top: 0;
+    /* height of your navbar */
+    z-index: 900;
+    padding: 10px 0;
+    background-color: #ffffff;
+  }
+
+  .dark-mode .inv-header {
+    background: #0F172A;
+    /* keeps same bg as page */
+
+  }
+
+  #productsTable thead th {
+    position: sticky;
+    top: 132px;
+    /* 60px navbar + ~60px inv-header */
+    background: #2563eb;
+    /* same as your header color */
+    color: #fff;
+    z-index: 800;
+  }
+
+
+
+  .inventory-page {
+    overflow-y: auto;
+    max-height: calc(100vh - 60px);
+    /* subtract navbar height */
+  }
+
+  .s {
+    border-inline: groove rgb(255, 78, 108) 10px;
+    border-block: solid rgb(255, 78, 108) 5.5px;
+  }
+
+  #categorySelect,
+  #addBtn,
+  #searchInput,
+  #searchField,
+  #sortField,
+  #sortDirectionBtn,
+  #clearSearch {
+    border: #d32f2f 4px solid !important;
+  }
+
+
+  table tr:nth-child(even) {
+    background-color: lightgray;
+  }
+
+  .dark-mode tr:nth-child(even) {
+    background-color: #40609f;
+  }
+
+  table tbody tr:hover,
+  body.dark-mode table tbody tr:hover {
+    background-color: rgb(225, 0, 255);
+    color: #000000 !important;
+    opacity: 0.75;
+
+  }
+
+
+
+
+
+
+
+
+
+
+
+  .undo-toast {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background: #222;
+    color: #fff;
+    padding: 10px 16px;
+    border-radius: 8px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.25);
+    font-size: 14px;
+    z-index: 9999;
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    animation: fadeIn 2s ease;
+  }
+
+  .undo-toast button {
+    background: #007bff;
+    border: none;
+    color: white;
+    padding: 4px 10px;
+    border-radius: 5px;
+    cursor: pointer;
+  }
+
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+
+
+
+
+
+
+  .reset-btn {
+    background: #ff8981;
+    /* vivid red */
+    color: #fff;
+    /* white text */
+    border: none;
+    /* no border */
+    border-radius: 8px;
+    /* soft corners */
+    padding: 10px 18px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 3px 6px rgba(0, 0, 0, 0.1);
+    transition: all 0.2s ease-in-out;
+  }
+
+  .reset-btn:hover {
+    background: #d32f2f;
+    /* darker red on hover */
+    transform: translateY(-2px);
+    /* subtle lift */
+    box-shadow: 0 5px 10px rgba(0, 0, 0, 0.15);
+  }
+
+  .reset-btn:active {
+    transform: scale(0.97);
+    background: #b71c1c;
+  }
+
+  .reset-btn:focus {
+    outline: 2px solid #ffb4a2;
+    /* soft focus ring */
+    outline-offset: 2px;
+  }
+
+  .row {
+    display: flex;
+    flex-direction: row;
+  }
+
+  .column {
+    display: flex;
+    flex-direction: column;
+  }
+
+  #productForm .column input {
+    width: 75%;
+  }
+
+
+  #productForm .un select {
+    width: auto !important;
+    margin: 0 0.6rem 0rem 0 !important;
+
+  }
+
+
+
+  .modal-content {
+    background: #fff;
+    border-radius: 1rem;
+    padding: 2rem;
+    max-width: 420px;
+    width: 90%;
+    margin: auto;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+    /* font-family: 'Cairo', sans-serif; */
+    color: #222;
+    animation: fadeIn 0.3s ease;
+  }
+
+  .modal-content h2 {
+    margin-bottom: 1rem;
+    text-align: center;
+    font-size: 1.6rem;
+    color: #0052cc;
+    letter-spacing: 0.5px;
+  }
+
+  #productForm label {
+    display: block;
+    margin: 0.5rem 0 0.3rem;
+    font-weight: bold;
+    font-size: 0.9rem;
+    color: #333;
+  }
+
+  #productForm input,
+  #productForm select {
+    width: 95%;
+    padding: 0.6rem 0.8rem;
+    font-size: 0.95rem;
+    border: 1px solid #ccc;
+    border-radius: 0.5rem;
+    outline: none;
+    transition: 0.2s;
+  }
+
+  #productForm input:focus,
+  #productForm select:focus {
+    border-color: #0078ff;
+    box-shadow: 0 0 0 3px rgba(0, 120, 255, 0.15);
+  }
+
+  .form-actions {
+    position: sticky;
+    bottom: -12%;
+    /* or top: 10px */
+    z-index: 1000;
+    /* optional but usually needed */
+    background: rgb(136, 136, 136);
+    /* or your preferred color */
+    padding: 10px;
+    border-radius: 10px;
+    margin-top: 1.5rem;
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .form-actions button {
+    flex: 1;
+    padding: 0.7rem 0;
+    font-size: 1rem;
+    border-radius: 0.5rem;
+    cursor: pointer;
+    border: none;
+    transition: background 0.25s, transform 0.1s;
+  }
+
+  .save-btn {
+    background: #0078ff;
+    color: #fff;
+    font-weight: bold;
+  }
+
+  .save-btn:hover {
+    background: #005fcc;
+    transform: translateY(-1px);
+  }
+
+  .cancel-btn {
+    background: #eee;
+    color: #333;
+    font-weight: bold;
+  }
+
+  .cancel-btn:hover {
+    background: #ddd;
+    transform: translateY(-1px);
+  }
+
+
+ #cartBtn {
+    position: fixed;
+    bottom: 25px;
+    left: 25px;
+    background: #2563eb;
+    color: white;
+    border: none;
+    padding: 12px 20px;
+    border-radius: 12px;
+    font-size: 16px;
+    cursor: pointer;
+    z-index: 9999;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
+  }
+
+  #cartDialog {
+    border: none;
+    border-radius: 12px;
+    padding: 20px;
+    width: 60%;
+    max-height: 70%;
+  }
+
+  #cartDialog table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  #cartDialog th,
+  #cartDialog td {
+    padding: 8px;
+    border-bottom: 1px solid #ddd;
+  }
+
+  #cartDialog thead {
+    background: #2563eb;
+    /* same as your header color */
+    color: #fff;
+  }
+
+  .qty-control {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+
+  .near-expiry {
+    background-color: orange !important;
+  }
+
+  .expired {
+    background-color: red !important;
+  }
+</style>
+
+<section class="inventory-page">
+  <div class="inv-header">
+    <h1>Inventory</h1>
+    <div class="inv-controls row">
+      <select id="categorySelect" tabindex="-1">
+        <option value="">Select Category</option>
+        <option value="analgesic">Analgesics</option>
+        <option value="ampoule">Ampoules</option>
+        <option value="antibiotic">Antibiotics</option>
+        <option value="antidiabetic">Antidiabetic</option>
+        <option value="antihypertensive">Antihypertensives</option>
+        <option value="cardio">Cardiovascular</option>
+        <option value="counter">Counter Medicines</option>
+        <option value="git">Gastrointestinal (GIT)</option>
+        <option value="gynecological">Gynecological</option>
+        <option value="medical_equipment">Medical Equipment</option>
+        <option value="skincare">Skincare</option>
+        <option value="supplement">Supplements</option>
+        <option value="syrup">Syrups</option>
+        <option value="Other Medicines">Other Medicines</option>
+        <option value="all">All</option>
+      </select>
+      <button id="addBtn" tabindex="-1">+ Add Product</button>
+
+
+      <div id="controlBar" class="search-filter">
+        <!-- Search Section -->
+        <input type="text" id="searchInput" placeholder="Search..."  tabindex="-1" />
+
+        <select id="searchField" tabindex="-1">
+          <option value="name">Product Name</option>
+          <option value="manufacturer">Manufacturer</option>
+          <option value="ba_num">Batch Number</option>
+          <option value="bar_num">Barcode Number</option>
+        </select>
+
+        <!-- Sorting Section -->
+        <select id="sortField" tabindex="-1">
+          <option value="name">Name (A-Z)</option>
+          <option value="expiry">Expiry Date</option>
+          <option value="unit">Unit</option>
+          <option value="stock_boxes">Quantity</option>
+        </select>
+
+        <button id="sortDirectionBtn" type="button" class="clear-btn" tabindex="-1">↑</button>
+
+        <button type="button" id="clearSearch" class="clear-btn" onclick="clearSearch()" tabindex="-1">❌</button>
+      </div>
+
+    </div>
+  </div>
+  <table id="productsTable">
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Name</th>
+        <th>unit</th>
+        <th>Strips</th>
+        <th>unit Price</th>
+        <th>Strip Price</th>
+        <th>Expiry</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+
+    <tbody></tbody>
+  </table>
+</section>
+<!-- Modal -->
+<div id="productModal" class="modal hidden">
+  <div class="modal-content">
+
+    <h2 id="modalTitle" >Add Product</h2>
+
+
+
+    <form id="productForm">
+      <label for="name">Product Name</label>
+      <div class="row">
+        <input type="text" id="name" placeholder="Product Name" required>
+
+        <button type="button" class="clear-btn" onclick="clearThis(this)" tabindex="-1">❌</button>
+
+      </div>
+
+      <label for="manufacturer">Manufacturer Name</label>
+      <div class="row">
+        <input type="text" id="manufacturer" placeholder="Manufacturer Name">
+        <button type="button" class="clear-btn" onclick="clearThis(this)" tabindex="-1">❌</button>
+
+
+      </div>
+
+
+
+      <div class="row">
+        <div class="column un">
+          <label for="unit">Unit</label>
+          <div class="column">
+            <select id="unit">
+              <option value="Box">Box</option>
+              <option value="Sachet">Sachet</option>
+              <option value="Serum">Serum</option>
+              <option value="Syrup">Syrup</option>
+              <option value="Ampoule">Ampoule</option>
+              <option value="Vial">Vial</option>
+              <option value="Bottle">Bottle</option>
+              <option value="Device">Device</option>
+              <option value="syrings">Syrings</option>
+              <option value="can">Can</option>
+              <option value="Other Medicines">Other Medicines</option>
+            </select>
+            <button type="button" class="clear-btn" onclick="clearThis(this)" tabindex="-1">❌</button>
+
+          </div>
+        </div>
+
+        <!-- Quantity of Boxes -->
+        <div class="column">
+          <label for="stock_boxes">Quantity Of <span class="UTC">Boxes</span></label>
+          <div class="row">
+            <input type="number" id="stock_boxes" placeholder="QOB" min="0">
+            <div class="column">
+              <button type="button" class="clear-btn" onmousedown="startAdd(this)" onmouseup="stopAdd()"
+                onmouseleave="stopAdd()" tabindex="-1">⬆️</button>
+
+              <button type="button" class="clear-btn" onclick="clearThis(this)" tabindex="-1">❌</button>
+
+              <button type="button" class="clear-btn" onmousedown="startSub(this)" onmouseup="stopSub()"
+                onmouseleave="stopSub()" tabindex="-1">⬇️</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Price per Box -->
+        <div class="column">
+          <label for="price_box">Price Per <span class="UTC">Box</span></label>
+          <div class="row">
+            <input type="number" id="price_unit" class="price pricess" placeholder="PPB" step="0.250" min="0">
+            <div class="column">
+              <button type="button" class="clear-btn" onmousedown="startAdd(this)" onmouseup="stopAdd()"
+                onmouseleave="stopAdd()" tabindex="-1">⬆️</button>
+
+              <button type="button" class="clear-btn" onclick="clearThis(this)" tabindex="-1">❌</button>
+
+              <button type="button" class="clear-btn" onmousedown="startSub(this)" onmouseup="stopSub()"
+                onmouseleave="stopSub()" tabindex="-1">⬇️</button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+
+
+
+
+
+
+
+
+      <div class="row">
+        <!-- Quantity of Strips -->
+        <div class="column strips">
+          <label for="stock_strips">Quantity Of Strips</label>
+          <div class="row">
+            <input type="number" id="stock_strips" placeholder="QOS" min="0" class="ST">
+            <div class="column">
+              <button type="button" class="clear-btn" onmousedown="startAdd(this)" onmouseup="stopAdd()"
+                onmouseleave="stopAdd()" tabindex="-1">⬆️</button>
+
+              <button type="button" class="clear-btn" onclick="clearThis(this)" tabindex="-1">❌</button>
+
+              <button type="button" class="clear-btn" onmousedown="startSub(this)" onmouseup="stopSub()"
+                onmouseleave="stopSub()" tabindex="-1">⬇️</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Price per Strip -->
+        <div class="column strips">
+          <label for="price_strip">Price Per Strip</label>
+          <div class="row">
+            <input type="number" id="price_strip" class="price pricess" placeholder="PPS" step="0.250" min="0"
+              class="ST">
+            <div class="column">
+              <button type="button" class="clear-btn" onmousedown="startAdd(this)" onmouseup="stopAdd()"
+                onmouseleave="stopAdd()" tabindex="-1">⬆️</button>
+
+              <button type="button" class="clear-btn" onclick="clearThis(this)" tabindex="-1">❌</button>
+
+              <button type="button" class="clear-btn" onmousedown="startSub(this)" onmouseup="stopSub()"
+                onmouseleave="stopSub()" tabindex="-1">⬇️</button>
+            </div>
+          </div>
+        </div>
+
+
+      </div>
+      <div class="row">
+        <!-- Strips per Box -->
+        <div class="column strips" >
+          <label for="strips_per_box">Strips Per Box</label>
+          <div class="row">
+            <input type="number" id="strips_per_box" placeholder="SPB" min="0" class="ST TSC">
+            <div class="column">
+              <button type="button" class="clear-btn" onmousedown="startAdd(this)" onmouseup="stopAdd()"
+                onmouseleave="stopAdd()" tabindex="-1">⬆️</button>
+
+              <button type="button" class="clear-btn" onclick="clearThis(this)" tabindex="-1">❌</button>
+
+              <button type="button" class="clear-btn" onmousedown="startSub(this)" onmouseup="stopSub()"
+                onmouseleave="stopSub()" tabindex="-1">⬇️</button>
+            </div>
+          </div>
+        </div>
+        <!-- Tablets per Strip -->
+        <div class="column strips">
+          <label for="tablets_per_strip">Tablets Per Strip</label>
+          <div class="row">
+            <input type="number" id="tablets_per_strip" placeholder="TPS" min="0" class="ST TSC">
+            <div class="column">
+              <button type="button" class="clear-btn" onmousedown="startAdd(this)" onmouseup="stopAdd()"
+                onmouseleave="stopAdd()" tabindex="-1">⬆️</button>
+
+              <button type="button" class="clear-btn" onclick="clearThis(this)" tabindex="-1">❌</button>
+
+              <button type="button" class="clear-btn" onmousedown="startSub(this)" onmouseup="stopSub()"
+                onmouseleave="stopSub()" tabindex="-1">⬇️</button>
+            </div>
+          </div>
+        </div>
+
+
+
+
+        <!-- Tablets per Box -->                                                  
+        <div class="column tablet">
+          <label for="tablets_per_box">Tablets Per box</label>
+          <div class="row">
+            <input type="number" id="tablets_per_box" placeholder="TPB" min="0" class="ST">
+            <div class="column">
+              <button type="button" class="clear-btn" onmousedown="startAdd(this)" onmouseup="stopAdd()"
+                onmouseleave="stopAdd()" tabindex="-1">⬆️</button>
+              <button type="button" class="clear-btn" onclick="clearThis(this)" tabindex="-1">❌</button>
+              <button type="button" class="clear-btn" onmousedown="startSub(this)" onmouseup="stopSub()"
+                onmouseleave="stopSub()" tabindex="-1">⬇️</button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+      <label for="ba_num">Batch Number</label>
+      <div class="row"><input type="text" id="ba_num" inputmode="numeric" placeholder="Batch Number"> <button
+          type="button" class="clear-btn" onclick="clearThis(this)" tabindex="-1">❌</button>
+      </div>
+
+
+      <!-- pattern="[0-9]*" maxlength="20" -->
+      <div class="row">
+        <div class="column un">
+          <label for="cate_row">Category</label>
+          <select id="cate_row" disabled>
+            <option value="">Select Category</option>
+            <option value="all">All</option>
+            <option value="analgesic">Analgesics</option>
+            <option value="ampoule">Ampoules</option>
+            <option value="antibiotic">Antibiotics</option>
+            <option value="antidiabetic">Antidiabetic</option>
+            <option value="antihypertensive">Antihypertensives</option>
+            <option value="cardio">Cardiovascular</option>
+            <option value="counter">Counter Medicines</option>
+            <option value="git">Gastrointestinal (GIT)</option>
+            <option value="gynecological">Gynecological</option>
+            <option value="medical_equipment">Medical Equipment</option>
+            <option value="Other Medicines">Other Medicines</option>
+            <option value="skincare">Skincare</option>
+            <option value="supplement">Supplements</option>
+            <option value="syrup">Syrups</option>
+          </select>
+          <!-- <button type="button" class="clear-btn" onclick="clearThis(this)" tabindex="-1">❌</button> -->
+        </div>
+
+
+        <!-- Row Number -->
+        <div class="column">
+          <label for="row">Row</label>
+          <div class="row">
+            <input type="number" id="row" placeholder="Row" min="0">
+            <div class="column">
+              <button type="button" class="clear-btn" onmousedown="startAdd(this)" onmouseup="stopAdd()"
+                onmouseleave="stopAdd()" tabindex="-1">⬆️</button>
+
+              <button type="button" class="clear-btn" onclick="clearThis(this)" tabindex="-1">❌</button>
+
+              <button type="button" class="clear-btn" onmousedown="startSub(this)" onmouseup="stopSub()"
+                onmouseleave="stopSub()" tabindex="-1">⬇️</button>
+            </div>
+          </div>
+        </div>
+
+
+
+      </div>
+
+      <label for="expiry">Expiry Date</label>
+      <div class="row"><input type="date" id="expiry">
+        <button type="button" class="clear-btn" onclick="clearThis(this)" tabindex="-1">❌</button>
+      </div>
+
+      <label for="notes">Notes</label>
+      <div class="row"> <input type="text" id="notes" placeholder="Notes">
+        <button type="button" class="clear-btn" onclick="clearThis(this)" tabindex="-1">❌</button>
+      </div>
+
+      <label for="bar_num">Barcode Number</label>
+      <div class="row"><input type="text" id="bar_num" inputmode="numeric" placeholder="Barcode Number"> <button
+          type="button" class="clear-btn" onclick="clearThis(this)" tabindex="-1">❌</button>
+      </div>
+
+      <div class="form-actions">
+        <button onclick="clearform()" type="button" class="reset-btn">📑 Reset Form</button>
+        <button type="submit" class="save-btn">💾 Save</button>
+        <button type="button" id="cancelBtn" class="cancel-btn" >❌ Cancel</button>
+      </div>
+    </form>
+  </div>
+
+
+
+</div>
+
+<!-- Floating Cart Button -->
+<button id="cartBtn" tabindex="-1" >🛒 Cart</button>
+
+<!-- Cart Dialog -->
+<dialog id="cartDialog">
+  <h2>Cart</h2>
+
+  <table id="cartTable">
+    <thead>
+      <tr>
+        <th>Name</th>
+        <th>Type</th>
+        <th>Category</th>
+        <th>Qty</th>
+        <th>Price</th>
+        <th>Total</th>
+        <th>Delete</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+
+  <div id="cartTotal" style="margin-top:15px; font-weight:bold; font-size:18px;"></div>
+
+  <div style="margin-top:20px; display:flex; justify-content:space-between;">
+    <button id="clearCartBtn" class="action delete">Clear Cart</button>
+    <button id="closeCartBtn" class="action">Close</button>
+  </div>
+</dialog>
+
+
+{% endblock %}
+{% block scripts %}
+<!-- <script src="{{ url_for('static', filename='js/inventory.js') }}"></script> -->
+<script defer>
+  const tr = document.createElement("tr");
+
+  const categorySelect = document.getElementById("categorySelect");
+  const unit = document.getElementById("unit");
+  const tableBody = document.querySelector("#productsTable tbody");
+  tableBody.tabIndex = -1;
+  const addBtn = document.getElementById("addBtn");
+  const modal = document.getElementById("productModal");
+  const form = document.getElementById("productForm");
+  const cancelBtn = document.getElementById("cancelBtn");
+  const modalTitle = document.getElementById("modalTitle");
+  const toggleDark = document.getElementById("toggleDark");
+  const nameInput = document.getElementById("name");
+  const manufacturerInput = document.getElementById("manufacturer");
+  const notesInput = document.getElementById("notes");
+  const unitInput = document.getElementById("unit");
+  const stockBoxesInput = document.getElementById("stock_boxes");
+  const priceBoxInput = document.getElementById("price_unit");
+  const stockStripsInput = document.getElementById("stock_strips");
+  const stripsPerBoxInput = document.getElementById("strips_per_box");
+  const priceStripInput = document.getElementById("price_strip");
+  const tabletsPerStripInput = document.getElementById("tablets_per_strip");
+  const tabletsPerBoxInput = document.getElementById("tablets_per_box");
+  const categoryInput = document.getElementById("cate_row");
+  const rowInput = document.getElementById("row");
+  const batchNumberInput = document.getElementById("ba_num");
+  const barcodeNumberInput = document.getElementById("bar_num");
+  const expiryInput = document.getElementById("expiry");
+
+  let products = [];
+  let cart = [];
+
+
+  let currentCategory = "";
+
+  let addInterval = null;
+  let subInterval = null;
+  let lastAction = null;
+  let undoTimer = null;
+  let editIndex = null;
+
+  let debounceTimer;
+  let sortDirection;
+
+
+  function openModal(edit = false, index = null) {
+    modal.classList.add("show");
+    modal.classList.remove("hidden");
+    modalTitle.textContent = edit ? "Edit Product" : "Add Product";
+    UnitChange();
+    nameInput.focus();
+    editIndex = index;
+    document.getElementById("cate_row").value = categorySelect.value;
+
+    if (edit && index !== null) {
+      const p = products[index];
+      for (const key in p) {
+        const input = document.getElementById(key);
+        if (input) input.value = p[key];
+      }
+      UnitChange();
+
+    }
+  }
+  function closeModal() {
+    modal.classList.remove("show");
+    setTimeout(() => modal.classList.add("hidden"), 200);
+    UnitChange();
+  }
+  async function loadCat() {
+    try {
+      const res = await fetch("/get_config");
+      const config = await res.json();
+
+      // --- Restore sort direction ---
+      sortDirection = config.sort_direction || "asc";
+      if (sortDirection === "desc")
+        document.getElementById("sortDirectionBtn").classList.add("active");
+      else document.getElementById("sortDirectionBtn").classList.remove("active");
+
+      // --- Restore search & sort fields ---
+      document.getElementById("searchInput").value = config.searchInput || "";
+      document.getElementById("searchField").value = config.searchField || "name";
+      document.getElementById("sortField").value = config.sortField || "name";
+      cart = config.cartItems || [];
+      // --- Restore category ---
+      if (config.last_category) {
+        categorySelect.value = config.last_category;
+        currentCategory = categorySelect.value;
+        loadProducts();
+      } else {
+        categorySelect.value = "";
+      }
+
+      // --- Update header text ---
+      document.querySelector(".inv-header h1").textContent =
+        categorySelect.value === "all"
+          ? "All Products"
+          : categorySelect.options[categorySelect.selectedIndex]?.text || "";
+
+      CSAP();
+      renderTable();
+    } catch (err) {
+      console.error("⚠️ Failed to load config:", err);
+    }
+  }
+  async function loadProducts() {
+    // clear previous
+    tableBody.innerHTML = "";
+
+    // If no category selected, show nothing
+    if (!categorySelect.value || categorySelect.value === "select category")
+      return;
+
+    // Handle “All” case — load all categories
+    if (categorySelect.value === "all") {
+      try {
+        const res = await fetch("/get_all_products");
+        if (!res.ok) throw new Error("Failed to fetch all products");
+        products = await res.json();
+        currentCategory = "all";
+        renderTable();
+      } catch (err) {
+        console.error("❌ Error loading all products:", err);
+      }
+      return;
+    }
+
+    // Otherwise, load only one category
+    currentCategory = categorySelect.value;
+    const res = await fetch(`/get_products/${currentCategory}`);
+    products = await res.json();
+    renderTable();
+  }
+  // Helper to safely perform category-based actions even from "ALL" view
+  // Helper to safely perform category-based actions even from "ALL" view
+  // Find the true index of a product in its category file
+
+  async function findRealIndex(category, productName, barcode) {
+    try {
+      const res = await fetch(`/get_products/${category}`);
+      if (!res.ok) return null;
+
+      const categoryProducts = await res.json();
+      const match = categoryProducts.findIndex(p =>
+        (p.bar_num && barcode && p.bar_num === barcode) ||
+        (p.name && productName && p.name.toLowerCase() === productName.toLowerCase())
+      );
+      return match >= 0 ? match : null;
+    } catch {
+      return null;
+    }
+  }
+
+
+
+  function renderTable() {
+    tableBody.innerHTML = "";
+
+    const searchValue = document.getElementById("searchInput").value.trim().toLowerCase();
+    const searchField = document.getElementById("searchField").value;
+    const sortField = document.getElementById("sortField").value;
+    let filtered = products.filter((p) => {
+      const fieldValue = (p[searchField] || "").toString().toLowerCase();
+      const barcode = (p.bar_num || "").toString().toLowerCase();
+      return fieldValue.includes(searchValue) || barcode.includes(searchValue);
+    });
+
+    filtered.sort((a, b) => {
+      const dir = sortDirection === "asc" ? 1 : -1;
+
+      // Handle expiry date separately (convert to timestamp)
+      if (sortField === "expiry") {
+        const dateA = a.expiry ? new Date(a.expiry).getTime() : Infinity;
+        const dateB = b.expiry ? new Date(b.expiry).getTime() : Infinity;
+        return (dateA - dateB) * dir;
+      }
+
+      // Handle quantity numerically
+      if (sortField === "stock_boxes") {
+        const qA = parseFloat(a.stock_boxes || 0);
+        const qB = parseFloat(b.stock_boxes || 0);
+        return (qA - qB) * dir;
+      }
+
+      // Handle price or unit (if needed)
+      // if (sortField === "unit") {
+      //   return (a.unit || "").localeCompare(b.unit || "") * dir;
+      // }
+
+      // Default alphabetical sort
+      const valA = (a[sortField] || "").toString().toLowerCase();
+      const valB = (b[sortField] || "").toString().toLowerCase();
+      return valA.localeCompare(valB) * dir;
+    });
+
+    filtered.forEach((p, i) => {
+      const realIndex = products.indexOf(p);
+      const tr = document.createElement("tr");
+      tr.className = `${expiryClassFinality(
+        `${getExpiryClass(p.expiry)} ${getQuantityDiff(
+          p.stock_boxes,
+          p.stock_strips
+        )}`
+      )} `;
+      tr.style.color = "#000";
+      tr.id = realIndex;
+
+      tr.innerHTML = `
+      <td title="Notes : ${p.notes || "—————"}">${i + 1}</td>
+
+      <td title="Manufacturer : ${p.manufacturer || "Unknown"}">${p.name || "Medicine"
+        }</td>
+      
+      <td title="Strips Per Box : ${p.strips_per_box || "—————"
+        } \n Tablets Per Box : ${p.tablets_per_box || "—————"}"
+          class="${getQuantityDiff(p.stock_boxes, null, 2)}">
+        <div class="column ${getQuantityDiff(p.stock_boxes, null, 2)}">
+          <span>Quantity Of ${p.unit || "Medicine"}:</span>
+          <span class="">${p.stock_boxes ?? "—————"}</span>
+        </div>
+      </td>
+      
+      <td title="Tablets Per Strip : ${p.tablets_per_strip || "—————"
+        }" class="${getQuantityDiff(p.stock_strips, null, 2)}">
+        <div class="column ${getQuantityDiff(p.stock_strips, null, 2)}">
+          <span>Quantity Of Strips:</span>
+          <span class="" >${p.stock_strips ?? "—————"}</span>
+        </div>
+      </td>
+      
+      <td title="Category : ${p.cate_row || "Unknown"}">${fmt(p.price_unit) || "—————"
+        } IQD</td>
+      
+      <td title="Row : ${p.row || "—————"}">${fmt(p.price_strip) || "—————"} IQD</td>
+      
+      <td title="Days until expiry : ${getExpiryClass(p.expiry, 2) || "—————"
+        } \n Batch Number : ${p.ba_num || "—————"}"
+       class="${getExpiryClass(p.expiry, 3)}">
+       <div class="${getExpiryClass(p.expiry, 3)}"> ${p.expiry || "—————"}</div>
+      </td>
+      
+      <td>
+        <div class="row" style="gap: 10px">
+          <div class="column" style="gap: 10px; display: ${p.stock_boxes ?? "none"
+        }">
+            <button class="action green" onclick="addStock(${realIndex}, 'box')">+ ${p.unit || "Unit"
+        }
+            </button>
+            <button class="action" onclick="sell(${realIndex}, 'box')">− ${p.unit || "Unit"
+        }</button>
+          </div>
+          <div class="column" style="gap: 10px; display: ${displayClassFinality(
+          `${p.unit === "Box" ? "flex" : "none"} ${p.stock_strips === null ? "none" : "flex"
+          }`
+        )} ">
+            <button class="action green" onclick="addStock(${realIndex}, 'strip')">+ Strip</button>
+            <button class="action" onclick="sell(${realIndex}, 'strip')">− Strip</button>
+          </div>
+          <button class="action" onclick="editProduct(${realIndex})" tabindex="-1">✏️ Edit</button>
+          <button class="action delete" onclick="deleteProduct(${realIndex})" tabindex="-1">🗑️ Delete</button>
+        </div>
+      </td>
+    `;
+
+      tableBody.appendChild(tr);
+    });
+  }
+  function displayClassFinality(a) {
+    let b = a.split(" ");
+    if (b.includes("none")) {
+      return "none";
+    }
+    if (b.includes("flex") && !b.includes("none")) return "flex";
+    return "";
+  }
+  function expiryClassFinality(a) {
+    let b = a.split(" ");
+    if (b.includes("expired")) {
+      return "expired";
+    }
+    if (b.includes("near-expiry") && !b.includes("expired")) {
+      return "near-expiry";
+    }
+    if (b.includes("valid") && !b.includes("near-expiry")) {
+      return "valid";
+    }
+    return "";
+  }
+  function fmt(num) {
+    return num ? parseFloat(num).toLocaleString("en-US") : "—————";
+  }
+  function getExpiryClass(dateStr, i = 1) {
+    if (dateStr === null) return "";
+    const today = new Date();
+    const exp = new Date(dateStr);
+    const diffDays = (exp - today) / (1000 * 60 * 60 * 24);
+    if (i === 1) {
+      if (diffDays <= 0) return "expired";
+      if (diffDays <= 30) return "near-expiry";
+      return "valid";
+    }
+    if (i === 2) {
+      return Math.round(diffDays);
+    }
+    if (i === 3) {
+      if (diffDays <= 30) return "s";
+      return "";
+    }
+  }
+  function getQuantityDiff(num1, num2, i = 1) {
+    if (i === 1) {
+      if (num1 === null && num2 === null) return "";
+      if (num1 === null) {
+        if (num2 <= 1) return "expired";
+        if (num2 <= 3) return "near-expiry";
+        return "valid";
+      }
+      if (num2 === null) {
+        if (num1 <= 1) return "expired";
+        if (num1 <= 3) return "near-expiry";
+        return "valid";
+      }
+      if (!(num1 === null) && !(num2 === null)) {
+        if (num1 <= 1 || num2 <= 1) return "expired";
+        if (num1 <= 3 || num2 <= 3) return "near-expiry";
+        return "valid";
+      }
+      return "";
+    }
+    if (i === 2) {
+      if (num1 === null) return "";
+      if (num1 <= 3) return "s";
+      return "";
+    }
+  }
+  async function saveProduct(e) {
+    e.preventDefault();
+
+    const data = {
+      name: nameInput.value.trim() || null,
+      manufacturer: manufacturerInput.value.trim() || null,
+      unit: unitInput.value,
+      stock_boxes: parseInt(stockBoxesInput.value),
+      price_unit: parseFloat(priceBoxInput.value) || null,
+      stock_strips: parseInt(stockStripsInput.value),
+      price_strip: parseFloat(priceStripInput.value) || null,
+      strips_per_box: parseInt(stripsPerBoxInput.value) || null,
+      tablets_per_strip: parseInt(tabletsPerStripInput.value) || null,
+      tablets_per_box: parseInt(tabletsPerBoxInput.value) || null,
+      ba_num: batchNumberInput.value.trim() || null,
+      bar_num: barcodeNumberInput.value.trim() || null,
+      cate_row: categoryInput.value,
+      row: parseInt(rowInput.value) || null,
+      expiry: expiryInput.value || null,
+      notes: notesInput.value.trim() || null,
+    };
+
+    const isEdit = editIndex !== null;
+    const method = isEdit ? "PUT" : "POST";
+    let url;
+
+    if (isEdit) {
+      const product = products[editIndex];
+      const category = product.cate_row;
+
+      // 🧠 find real index inside its category file
+      const realIndex = await findRealIndex(category, product.name, product.bar_num);
+
+      if (realIndex === null) {
+        alert(`Product not found in ${category}. Cannot edit.`);
+        return;
+      }
+
+      url = `/edit_product/${category}/${realIndex}`;
+      showUndoToast(`Edited: ${data.name}`);
+    } else {
+      url = `/add_product/${currentCategory}`;
+    }
+
+    try {
+      const res = await fetch(url, {
+        method,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
+      });
+
+      if (!res.ok) throw new Error(`Server responded ${res.status}`);
+
+      closeModal();
+      await loadProducts();
+      form.reset();
+      document.querySelectorAll("#productForm select").forEach((el) => {
+        if (el.id === "unit") el.selectedIndex = 0;
+        else el.value = currentCategory === "all" ? "" : currentCategory;
+      });
+      UnitChange();
+    } catch (err) {
+      console.error("❌ Failed to save product:", err);
+      alert("Error saving product. Check console for details.");
+    }
+  }
+
+  async function addStock(index, type) {
+    const product = products[index];
+    if (!product) return;
+
+    const category = product.cate_row;
+    const realIndex = await findRealIndex(category, product.name, product.bar_num);
+    if (realIndex === null) {
+      alert(`Product not found in ${category}.`);
+      return;
+    }
+
+    const response = await fetch(`/add_product/${category}/${realIndex}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ units_added: 1, unit_type: type }),
+    });
+
+    if (!response.ok) {
+      console.error("❌ Add stock request failed");
+      return;
+    }
+
+    if (type === "box") product.stock_boxes++;
+    if (type === "strip") product.stock_strips++;
+    updateRow(index, product);
+  }
+
+  async function sell(index, type) {
+    const product = products[index];
+    if (!product) return;
+
+    const category = product.cate_row;
+    const realIndex = await findRealIndex(category, product.name, product.bar_num);
+    if (realIndex === null) {
+      alert(`Product not found in ${category}.`);
+      return;
+    }
+
+    const response = await fetch(`/sell_product/${category}/${realIndex}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ units_sold: 1, unit_type: type }),
+    });
+
+    if (!response.ok) {
+      console.error("❌ Sell request failed");
+      return;
+    }
+
+    if (type === "box") product.stock_boxes--;
+    if (type === "strip") product.stock_strips--;
+    addCartItem(product, type);
+    updateRow(index, product);
+  }
+
+  function updateRow(index, product) {
+    const row = document.getElementById(index);
+    if (!row) return;
+
+    // --- Update box cell ---
+    const boxCell = row.querySelector("td:nth-child(3)");
+    const boxDiv = boxCell?.querySelector("div");
+    const boxValue = boxDiv?.querySelector("span:last-child");
+
+    if (boxValue) boxValue.textContent = product.stock_boxes ?? "—————";
+
+    const boxClass = getQuantityDiff(product.stock_boxes, null, 2);
+    boxCell.className = boxClass;
+    if (boxDiv) boxDiv.className = `column ${boxClass}`;
+
+    // --- Update strip cell ---
+    const stripCell = row.querySelector("td:nth-child(4)");
+    const stripDiv = stripCell?.querySelector("div");
+    const stripValue = stripDiv?.querySelector("span:last-child");
+
+    if (stripValue) stripValue.textContent = product.stock_strips ?? "—————";
+
+    const stripClass = getQuantityDiff(product.stock_strips, null, 2);
+    stripCell.className = stripClass;
+    if (stripDiv) stripDiv.className = `column ${stripClass}`;
+
+    // --- Update expiry cell ---
+    const expiryCell = row.querySelector("td:nth-child(7)");
+    const expiryDiv = expiryCell?.querySelector("div");
+    const expiryClass = getExpiryClass(product.expiry, 3);
+    expiryCell.className = expiryClass;
+    if (expiryDiv) expiryDiv.className = expiryClass;
+
+    // --- Update overall row class ---
+    const newRowClass = `${expiryClassFinality(
+      `${getExpiryClass(product.expiry)} ${getQuantityDiff(
+        product.stock_boxes,
+        product.stock_strips
+      )}`
+    )}`;
+    row.className = newRowClass;
+
+    // --- Optional visual cue ---
+    row.style.transition = "background-color 0.3s";
+    row.style.backgroundColor = "#ffefc6";
+    setTimeout(() => (row.style.backgroundColor = ""), 300);
+  }
+  async function deleteProduct(index) {
+    const product = products[index];
+    if (!product) return;
+
+    const confirmDelete = confirm(
+      `Are you sure you want to delete this product?\nName: ${product.name}\nManufacturer: ${product.manufacturer || "Unknown"}`
+    );
+    if (!confirmDelete) return;
+
+    const category = product.cate_row;
+    const realIndex = await findRealIndex(category, product.name, product.bar_num);
+    if (realIndex === null) {
+      alert(`Product not found in ${category}.`);
+      return;
+    }
+
+    // Cache deleted item for Undo
+    lastAction = {
+      type: "delete",
+      data: { ...product },
+      category,
+      index: realIndex,
+    };
+
+    const res = await fetch(`/delete_product/${category}/${realIndex}`, {
+      method: "DELETE",
+    });
+
+    if (!res.ok) {
+      console.error("❌ Delete request failed");
+      return;
+    }
+
+    showUndoToast(`Deleted: ${product.name}`);
+    await loadProducts();
+  }
+
+
+  async function undoLastAction() {
+    if (!lastAction) return;
+
+    try {
+      if (lastAction.type === "delete") {
+        // 🧠 Just re-add the product to its category
+        await fetch(`/add_product/${lastAction.category}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(lastAction.data),
+        });
+
+        await loadProducts();
+        clearUndoCache();
+      }
+
+      else if (lastAction.type === "edit") {
+        // 🧠 Find real index again (especially needed for ALL mode)
+        const realIndex = await findRealIndex(
+          lastAction.category,
+          lastAction.data.name,
+          lastAction.data.bar_num
+        );
+
+        if (realIndex === null) {
+          alert(`Undo failed: product not found in ${lastAction.category}.`);
+          return;
+        }
+
+        await fetch(`/edit_product/${lastAction.category}/${realIndex}`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(lastAction.data),
+        });
+
+        await loadProducts();
+        clearUndoCache();
+      }
+    } catch (err) {
+      console.error("⚠️ Undo failed:", err);
+    }
+  }
+
+  function clearUndoCache() {
+    lastAction = null;
+    if (undoTimer) clearTimeout(undoTimer);
+    undoTimer = null;
+  }
+  function showUndoToast(message) {
+    const existingToast = document.querySelector(".undo-toast");
+    if (existingToast) existingToast.remove();
+
+    const toast = document.createElement("div");
+    toast.className = "undo-toast";
+    toast.innerHTML = `
+    <span>${message}</span>
+    <button id="undoBtn">Undo</button>
+  `;
+    document.body.appendChild(toast);
+
+    document.getElementById("undoBtn").addEventListener("click", () => {
+      undoLastAction();
+      toast.remove();
+    })
+
+    // Auto-clear after 60 seconds
+    undoTimer = setTimeout(() => {
+      clearUndoCache();
+      toast.remove();
+    }, 60000);
+
+
+
+    undoTimer = setTimeout(() => {
+      clearUndoCache();
+      toast.remove();
+    }, 60000);
+  }
+  function editProduct(i) {
+    openModal(true, i);
+    const product = products[i];
+    // // --- Cache deleted item for Undo ---
+    lastAction = {
+      type: "edit",
+      data: { ...product },
+      category: product.cate_row, // store its category
+      index: i,
+    };
+  }
+  function qsa(arr, style) {
+    arr.forEach(el => {
+      el.style.display = style
+    })
+        document.querySelectorAll(".strips input").forEach((el) => {
+      el.value = ""
+    })
+  }
+function UnitChange() {
+  if (unit.value === "Box") {
+    qsa(document.querySelectorAll(".strips"), "block");
+    document.querySelector(".tablet").style.display = "block";
+    document.querySelector(".tablet").value = "";
+  }
+  else if (unit.value === "can") {
+    qsa(document.querySelectorAll(".strips"), "none");
+    document.querySelector(".tablet").style.display = "block";
+    document.querySelector(".tablet").value = "";
+  }
+  else {
+    qsa(document.querySelectorAll(".strips"), "none");
+    document.querySelector(".tablet").style.display = "none";
+    document.querySelector(".tablet").value = "";
+  }
+
+  document.querySelectorAll(".UTC").forEach((el) => {
+    el.textContent = unit.value;
+  });
+}
+
+  function clearform() {
+    let check = confirm("Are you sure you want to clear the data ? ");
+    if (check) {
+      form.reset();
+      let input = document.querySelectorAll("#productForm select");
+      input.forEach((el) => {
+        if (el.id === "unit") {
+          el.selectedIndex = 0;
+        } else {
+          el.value = currentCategory === "all" ? "" : currentCategory;
+        }
+        UnitChange();
+      });
+      UnitChange();
+    } else return;
+  }
+  function clearThis(btn) {
+    const box = btn.closest(".row");
+    const input = box.querySelector("input, select");
+    if (input) {
+      input.value = "";
+      if (input.tagName === "SELECT") {
+        input.selectedIndex = 0;
+        UnitChange();
+      }
+    }
+  }
+  function addThis(btn) {
+    const box = btn.closest(".row");
+    const input = box.querySelector("input");
+
+    const current = parseFloat(input.value) || 0;
+    if (input.classList.contains("pricess")) {
+      input.value = current + 0.25;
+    } else {
+      input.value = current + 1;
+    }
+    tpbc()
+  }
+  function subThis(btn) {
+    const box = btn.closest(".row");
+    const input = box.querySelector("input");
+
+    const current = parseFloat(input.value) || 0;
+    if (current <= 0) {
+      return;
+    }
+    if (input.classList.contains("pricess")) {
+      input.value = current - 0.25;
+    } else {
+      input.value = current - 1;
+    }
+    tpbc()
+  }
+  function CSAP() {
+    if (categorySelect.value === "" || categorySelect.value === "all") {
+      addBtn.disabled = true;
+      addBtn.style.backgroundColor = "#ccc";
+      addBtn.style.color = "#666";
+      addBtn.style.cursor = "not-allowed";
+    } else {
+      addBtn.disabled = false;
+      addBtn.style.backgroundColor = "#ffffff";
+      addBtn.style.color = "#2563eb";
+      addBtn.style.cursor = "pointer";
+    }
+  }
+  function startAdd(btn) {
+    addThis(btn); // do one immediately
+    addInterval = setInterval(() => addThis(btn), 150); // keep repeating
+  }
+  function stopAdd() {
+    clearInterval(addInterval);
+    addInterval = null;
+  }
+  function startSub(btn) {
+    subThis(btn); // do one immediately
+    subInterval = setInterval(() => subThis(btn), 150);
+  }
+  function stopSub() {
+    clearInterval(subInterval);
+    subInterval = null;
+  }
+  function clearSearch() {
+    document.getElementById("searchInput").value = "";
+    document.getElementById("searchField").value = "name";
+    document.getElementById("sortField").value = "name";
+    sortDirection = "asc";
+    document.getElementById("sortDirectionBtn").className = "clear-btn";
+    renderTable();
+    saveConfig();
+  }
+  async function saveConfig() {
+    const searchInput = document.getElementById("searchInput").value.trim();
+    const searchField = document.getElementById("searchField").value;
+    const sortField = document.getElementById("sortField").value;
+
+    await fetch("/update_config", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        last_category: currentCategory,
+        sort_direction: sortDirection,
+        searchInput: searchInput,
+        searchField: searchField,
+        sortField: sortField,
+        cartItems: cart
+      }),
+    });
+  }
+
+
+  unit.addEventListener("input", UnitChange);
+  categorySelect.addEventListener("change", async () => {
+    currentCategory = categorySelect.value;
+    // send update back to Flask
+    saveConfig();
+    loadProducts();
+    CSAP();
+    document.querySelector(".inv-header h1").textContent =
+      categorySelect.value === "all"
+        ? "All Products"
+        : categorySelect.options[categorySelect.selectedIndex].text;
+  });
+  addBtn.addEventListener("click", () => { openModal(); });
+  cancelBtn.addEventListener("click", closeModal);
+  form.addEventListener("submit", saveProduct);
+
+
+  let del = false
+  document.querySelector(".inventory-page").addEventListener("keydown", (e) => {
+    // If Enter was pressed → move focus to table
+    if (e.key === "Enter") {
+      tableBody.focus();
+      del = true
+      return; // stop here so preventDefault doesn't block it
+    }
+  })
+  document.addEventListener("keydown", (e) => {
+
+
+    if (e.ctrlKey && e.key === "F" && e.shiftKey) {
+      document.getElementById("addBtn").click();
+    }
+    const searchInput = document.getElementById("searchInput");
+
+    // Skip if user is already typing in an input, textarea, or contenteditable
+    const active = document.activeElement;
+    if (
+      active.tagName === "INPUT" ||
+      active.tagName === "TEXTAREA" ||
+      active.isContentEditable
+    )
+      return;
+
+
+
+
+    // Allow only printable keys
+    const printable = e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey;
+    if (!printable) return;
+
+    // If input is OUT of focus → reset it
+    if (del === true) {
+      searchInput.value = "";
+      del = false
+    }
+
+    searchInput.focus();
+    searchInput.value += e.key;
+
+    searchInput.setSelectionRange(
+      searchInput.value.length,
+      searchInput.value.length
+    );
+
+    e.preventDefault();
+  });
+
+  form.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") {
+      event.preventDefault();
+      closeModal();
+    }
+    // if (event.key === "Enter") {
+    //   saveProduct(event)
+    // }
+    if (event.ctrlKey && event.key === "F" && event.shiftKey) {
+      event.preventDefault();
+      closeModal();
+    }
+  });
+  searchInput.addEventListener("input", () => {
+    clearTimeout(debounceTimer);
+    debounceTimer = setTimeout(() => {
+      renderTable();
+    }, 250); // waits 250ms after the user stops typing
+  });
+  document.getElementById("sortDirectionBtn").addEventListener("click", async () => {
+    sortDirection = sortDirection === "asc" ? "desc" : "asc";
+    document.getElementById("sortDirectionBtn").classList.toggle("active");
+    await saveConfig();
+    renderTable();
+  });
+  document.getElementById("searchInput").addEventListener("input", () => {
+    renderTable();
+  });
+  document.getElementById("searchInput").addEventListener("change", () => {
+    saveConfig();
+  });
+  document.getElementById("searchField").addEventListener("change", async () => {
+    await saveConfig();
+    renderTable();
+  });
+  document.getElementById("sortField").addEventListener("change", async () => {
+    await saveConfig();
+    renderTable();
+  });
+
+  let spb;
+  let tps;
+
+  function tpbc() {
+    spb = stripsPerBoxInput.value;
+    tps = tabletsPerStripInput.value;
+    if (tps * spb == 0) return
+    tabletsPerBoxInput.value = spb * tps;
+  }
+  stripsPerBoxInput.addEventListener("input", tpbc)
+  tabletsPerStripInput.addEventListener("input", tpbc)
+  loadCat();
+  CSAP();
+
+
+
+
+
+
+
+
+
+
+  function addCartItem(product, type) {
+    if (!product) return;
+
+    const key = (product.bar_num || product.name) + "_" + type;
+
+    // find existing
+    const existing = cart.find(item => item.key === key);
+
+    if (existing) {
+      existing.quantity++;
+    } else {
+      cart.push({
+        key,
+        name: product.name,
+        category: product.cate_row,
+        manufacturer: product.manufacturer,
+        expiry: product.expiry,
+        type,
+        unit: product.unit, // "box" or "strip"
+        price: type === "strip" ? product.price_strip : product.price_unit,
+        quantity: 1
+      });
+    }
+    saveConfig()
+  }
+
+  const cartDialog = document.getElementById("cartDialog");
+  document.getElementById("cartBtn").onclick = () => {
+    renderCartDialog();
+    cartDialog.showModal();
+  };
+  document.getElementById("closeCartBtn").onclick = () => cartDialog.close();
+  document.getElementById("clearCartBtn").onclick = () => {
+    if (confirm("Clear the entire cart?")) {
+      cart = [];
+      saveConfig()
+      renderCartDialog();
+    }
+  };
+
+
+  function renderCartDialog() {
+    const body = document.querySelector("#cartTable tbody");
+    body.innerHTML = "";
+
+    cart.forEach((item, index) => {
+      const tr = document.createElement("tr");
+
+      tr.innerHTML = `
+      <td title="Manufacturer : ${item.manufacturer || "Unknown"}">${item.name}</td>
+      <td>${item.unit}</td>
+      <td>${item.category}</td>
+
+      <td title="Expiry Date : ${item.expiry} \n Days Until Expiry : ${getExpiryClass(item.expiry, 2)}">
+        <div class="qty-control">
+          <span>${item.quantity} ${item.type === "strip" ? "Strips" : item.unit}</span>
+        </div>
+      </td>
+
+      <td>${fmt(item.price)} IQD</td>
+      <td>${fmt((item.price * item.quantity))} IQD</td>
+
+      <td><button onclick="removeCartItem(${index})">🗑️</button></td>
+    `;
+
+      body.appendChild(tr);
+    });
+
+    const total = cart.reduce(
+      (sum, item) => sum + item.price * item.quantity,
+      0
+    );
+
+    document.getElementById("cartTotal").textContent =
+      `Total: ${fmt(total)} IQD`;
+  }
+
+
+  function removeCartItem(index) {
+    if (confirm(`do you want to Remove this item from the cart? \n name : ${cart[index].name} || manufacturer : ${cart[index].manufacturer || "Unknown"}`)) {
+      cart.splice(index, 1);
+      saveConfig()
+      renderCartDialog();
+    }
+  }
+
+
+</script>
+
+
+{% endblock %}

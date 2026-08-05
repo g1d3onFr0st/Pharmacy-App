@@ -1,0 +1,74 @@
+    body {
+      margin: 0;
+      /* font-family: "Cairo", sans-serif; */
+      background: #f8fafc;
+      color: #1e293b;
+      transition: background 0.3s, color 0.3s;
+      display: none;
+    }
+
+    /* HEADER / NAVBAR */
+    .navbar {
+      background: #2563eb;
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 25px;
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+    }
+
+    .navbar h1 {
+      font-size: 1.4rem;
+      cursor: pointer;
+    }
+
+    nav {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .nav-btn {
+      background: rgba(255, 255, 255, 0.15);
+      border: none;
+      color: white;
+      padding: 8px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.95rem;
+    }
+
+    .nav-btn.active {
+      background: white;
+      color: #2563eb;
+      font-weight: 600;
+    }
+
+    .nav-btn:hover {
+      color: rgb(0, 0, 0);
+      background-color: aqua;
+    }
+
+
+    /* DARK MODE */
+    body.dark-mode {
+      background: #0f172a;
+      color: #000000;
+    }
+
+    body.dark-mode .navbar {
+      background: #1e293b;
+    }
+
+
+    /* @font-face {
+      font-family: "c";
+      src: url(fonts/cairo/Cairo-Regular.ttf);
+    }
+
+    body {
+      font-family: "a", sans-serif;
+    } */

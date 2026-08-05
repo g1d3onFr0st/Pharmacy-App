@@ -1,0 +1,5 @@
+1 make  telegra bot and email
+2 backups
+sale count 
+sales chart in sals.json
+bulk import/export json or ecel or cvs or zip

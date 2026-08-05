@@ -1,0 +1,25 @@
+{% extends "layout.html" %}
+{% block title %}Settings | Pharmacy App{% endblock %}
+{% block content %}
+<section>
+  <h1>Settings</h1>
+  <label>
+    Language:
+    <select id="langSelect">
+      <option value="en">English</option>
+      <option value="ar">Arabic</option>
+    </select>
+  </label>
+
+  <label>
+    Theme:
+    <select id="themeSelect">
+      <option value="light">Light</option>
+      <option value="dark">Dark</option>
+    </select>
+  </label>
+</section>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/settings.js') }}"></script>
+{% endblock %}

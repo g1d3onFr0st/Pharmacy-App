@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nawar Kareem's Pharmacy Software</title>
+  <!-- <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}"> -->
+  <!-- <link rel="shortcut icon" href="{{ url_for('static', filename='images/PH.png') }}" type="image/png"> -->
+  <style>
+    body {
+      margin: 0;
+      font-family: "Cairo", sans-serif;
+      background: #f8fafc;
+      color: #1e293b;
+      transition: background 0.3s, color 0.3s;
+      display: none;
+    }
+
+    /* HEADER / NAVBAR */
+    .navbar {
+      background: #2563eb;
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 25px;
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+    }
+
+    .navbar h1 {
+      font-size: 1.4rem;
+      cursor: pointer;
+    }
+
+    nav {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .nav-btn {
+      background: rgba(255, 255, 255, 0.15);
+      border: none;
+      color: white;
+      padding: 8px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.95rem;
+    }
+
+    .nav-btn.active {
+      background: white;
+      color: #2563eb;
+      font-weight: 600;
+    }
+
+    .nav-btn:hover {
+      color: rgb(0, 0, 0);
+      background-color: aqua;
+    }
+
+
+    /* DARK MODE */
+    body.dark-mode {
+      background: #0f172a;
+      color: #000000;
+    }
+
+    body.dark-mode .navbar {
+      background: #1e293b;
+    }
+
+
+    /* @font-face {
+      font-family: "c";
+      src: url(fonts/cairo/Cairo-Regular.ttf);
+    }
+
+    body {
+      font-family: "a", sans-serif;
+    } */
+    html {
+      scroll-behavior: smooth;
+      scrollbar-width: 2px;
+      scrollbar-color: #ff00dd #1e293b;
+    }
+  </style>
+</head>
+
+<body>
+  <!-- HEADER / NAVIGATION -->
+  <header class="navbar" >
+    <h1> 💊 Nawar Kareem's Pharmacy Software</h1>
+    <nav>
+      <button tabindex="-1" type="button" class="nav-btn active" onclick="window.location.href='/dashboard'">🏠 Home</button>
+      <button tabindex="-1" type="button" class="nav-btn" onclick="window.location.href='/inventory'">💊 Inventory</button>
+      <!-- <button type="button" class="nav-btn" onclick="window.location.href='/reports'">📈 Reports</button> -->
+      <button tabindex="-1" type="button" class="nav-btn" onclick="window.location.href='/help'">⚙️ help</button>
+      <button tabindex="-1" type="button" id="toggleDark" class="nav-btn"></button>
+    </nav>
+
+  </header>
+  <!-- <script src="{{ url_for('static', filename='js/main.js') }}" defer></script> -->
+
+
+  {% block content %}
+  <a href="/dashboard" id="da"></a>
+  {% endblock %}
+
+  {% block scripts %}
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      document.getElementById("da").click();
+    })
+  </script>
+  {% endblock %}
+
+  <script defer>
+    async function loadConfig() {
+      try {
+
+        const res = await fetch("/get_config");
+        const config = await res.json();
+        // console.log("config settings have been fatched loading ... \n", config);
+        const toggleDark = document.getElementById("toggleDark");
+
+        if (config.dark_mode) {
+          document.body.classList.add("dark-mode");
+          toggleDark.textContent = document.body.classList.contains("dark-mode")
+            ? "Dark 🌙"
+            : "Light ☀️";
+          document.body.style.display = "block";
+        } else {
+          document.body.classList.remove("dark-mode");
+          toggleDark.textContent = document.body.classList.contains("dark-mode")
+            ? "Dark 🌙"
+            : "Light ☀️";
+          document.body.style.display = "block";
+        }
+
+        // attach listener for manual toggle (optional)
+        toggleDark.addEventListener("click", async () => {
+          document.body.classList.toggle("dark-mode");
+          toggleDark.textContent = document.body.classList.contains("dark-mode")
+            ? "Dark 🌙"
+            : "Light ☀️";
+
+          // send update back to Flask
+          await fetch("/update_config", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              dark_mode: document.body.classList.contains("dark-mode"),
+            }),
+          });
+        });
+
+      } catch (err) {
+        console.error("Failed to load config:", err);
+      }
+    }
+    const currentPath = window.location.pathname;
+    document.querySelectorAll(".nav-btn").forEach((btn) => {
+      if (btn.getAttribute("onclick")?.includes(currentPath)) {
+        btn.classList.add("active");
+      } else {
+        btn.classList.remove("active");
+      }
+    });
+
+    loadConfig();
+
+    document.querySelector(".navbar h1").addEventListener("click", () => {
+      window.location.href = "/dashboard";
+    });
+
+  </script>
+</body>
+</html>

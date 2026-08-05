@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>صيدلية نوار كريم</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+  <header>
+    <img src="{{ url_for('static', filename='logo.jpg') }}" alt="صيدلية نوار كريم" class="logo">
+    <h1>صيدلية نوار كريم</h1>
+  </header>
+
+  <main>
+    <div class="controls">
+      <input type="text" id="search" placeholder="🔍 بحث عن منتج">
+      <button id="addBtn">➕ إضافة منتج</button>
+    </div>
+
+    <table id="productTable">
+      <thead>
+        <tr>
+          <th>الاسم التجاري (Name)</th>
+          <th>الكمية (Qty)</th>
+          <th>تاريخ الشراء (Purchase)</th>
+          <th>تاريخ الانتهاء (Expiry)</th>
+          <th>السعر (Price)</th>
+          <th>الشركة الموردة (Supplier)</th>
+          <th>الخيارات</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </main>
+
+  <!-- إضافة / تعديل المنتج -->
+  <div id="modal" class="modal hidden">
+    <div class="modal-content">
+      <h2 id="modalTitle">إضافة منتج جديد</h2>
+      <form id="productForm">
+        <input type="text" id="name" placeholder="الاسم التجاري (Name)" required>
+        <input type="number" id="qty" placeholder="الكمية (Quantity)" required>
+        <label>تاريخ الشراء:</label>
+        <input type="date" id="purchase" required>
+        <label>تاريخ الانتهاء:</label>
+        <input type="date" id="expiry" required>
+        <input type="number" id="price" placeholder="السعر (Price)" required>
+        <input type="text" id="supplier" placeholder="الشركة الموردة (Supplier)" required>
+
+        <div class="buttons">
+          <button type="submit" id="saveBtn">💾 حفظ</button>
+          <button type="button" id="cancelBtn">❌ إلغاء</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+
+</html>
