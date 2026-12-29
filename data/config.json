@@ -9,5 +9,17 @@
   "password": "1982_1982",
   "busername": "alisamersabah",
   "bpassword": "ali_sabah",
-  "cartItems": []
+  "cartItems": [
+    {
+      "key": "w_box",
+      "name": "w",
+      "category": "ampoule",
+      "manufacturer": "n m",
+      "expiry": null,
+      "type": "box",
+      "unit": "Box",
+      "price": 0.5,
+      "quantity": 6
+    }
+  ]
 }

@@ -1,1 +1,20 @@
-[]
+[
+  {
+    "ba_num": null,
+    "bar_num": null,
+    "cate_row": "ampoule",
+    "expiry": null,
+    "manufacturer": "n m",
+    "name": "w",
+    "notes": null,
+    "price_strip": null,
+    "price_unit": null,
+    "row": null,
+    "stock_boxes": null,
+    "stock_strips": null,
+    "strips_per_box": null,
+    "tablets_per_box": null,
+    "tablets_per_strip": null,
+    "unit": "Box"
+  }
+]
